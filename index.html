@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KunjungiPerpus — Buku Tamu & Kunjungan Rombongan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">KP</div>
+      <div>
+        <div class="brand-title">KunjungiPerpus</div>
+        <div class="brand-sub">Layanan Kunjungan Perpustakaan</div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary" id="btn-top-admin">Panel Admin</button>
+  </header>
+
+  <main class="container">
+    <!-- W-01: BUKU TAMU HARIAN -->
+    <section id="view-tamu" class="view active">
+      <div class="hero">
+        <div class="tnum" id="tamu-clock">Memuat waktu...</div>
+        <h1>Buku Tamu Harian</h1>
+        <p>Presensi mandiri pemustaka tanpa login. Kunjungan rombongan memiliki jalur kuota terpisah.</p>
+        <div class="hero-row">
+          <div class="queue-badge tnum">Antrean Hari Ini: <span id="tamu-antrean">0</span></div>
+          <span class="cap-pill" id="tamu-kapasitas">Kapasitas Nyaman</span>
+        </div>
+      </div>
+
+      <form class="card" id="form-tamu">
+        <div class="card-head">
+          <h2 class="card-title">Formulir Kunjungan</h2>
+          <span class="badge badge-ok">Tanpa Login</span>
+        </div>
+        <div class="field">
+          <label for="tamu-nama">Nama Lengkap <span class="req">*</span></label>
+          <input id="tamu-nama" name="nama_lengkap" required placeholder="Nama sesuai identitas" />
+        </div>
+        <div class="field">
+          <label>Kategori Pengunjung <span class="req">*</span></label>
+          <div class="seg-group" id="tamu-kategori-group">
+            <button type="button" class="seg-btn active" data-val="Mahasiswa">Mahasiswa</button>
+            <button type="button" class="seg-btn" data-val="Dosen">Dosen</button>
+            <button type="button" class="seg-btn" data-val="Umum">Umum</button>
+          </div>
+          <input type="hidden" id="tamu-kategori" value="Mahasiswa" />
+        </div>
+        <div class="field">
+          <label for="tamu-instansi">Instansi / Kampus / Sekolah <span class="req">*</span></label>
+          <input id="tamu-instansi" name="instansi_asal" required placeholder="Asal instansi" />
+        </div>
+        <div class="field">
+          <label for="tamu-hp">Nomor WhatsApp / HP</label>
+          <input id="tamu-hp" name="nomor_hp" type="tel" placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="field">
+          <label>Tujuan Kunjungan <span class="req">*</span></label>
+          <div class="radio-list">
+            <label class="radio-item"><input type="radio" name="tujuan_kunjungan" value="Membaca di Tempat" checked /> Membaca di Tempat</label>
+            <label class="radio-item"><input type="radio" name="tujuan_kunjungan" value="Peminjaman / Pengembalian" /> Peminjaman / Pengembalian</label>
+            <label class="radio-item"><input type="radio" name="tujuan_kunjungan" value="Riset & Referensi" /> Riset &amp; Referensi</label>
+            <label class="radio-item"><input type="radio" name="tujuan_kunjungan" value="Ruang Diskusi" /> Ruang Diskusi</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-submit-tamu">Kirim Presensi Masuk</button>
+      </form>
+
+      <div class="card" id="card-badge-tamu" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">Badge Presensi Terakhir</h2>
+          <span class="badge badge-ok">Berhasil Tercatat</span>
+        </div>
+        <div id="badge-tamu-body" class="well tnum"></div>
+      </div>
+    </section>
+
+    <!-- W-02: PENDAFTARAN ROMBONGAN -->
+    <section id="view-rombongan" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Pendaftaran Kunjungan Rombongan</h2>
+          <span class="badge badge-ok">Kuota Real-Time</span>
+        </div>
+        <div class="well">
+          <div class="row-split">
+            <div class="field">
+              <label for="romb-tanggal">Tanggal Kunjungan <span class="req">*</span></label>
+              <input id="romb-tanggal" type="date" required />
+            </div>
+            <div class="field">
+              <label for="romb-sesi">Sesi Kunjungan <span class="req">*</span></label>
+              <select id="romb-sesi">
+                <option value="Sesi Pagi (08.00 - 11.30 WIB)">Sesi Pagi (08.00 - 11.30 WIB)</option>
+                <option value="Sesi Siang (13.00 - 16.00 WIB)">Sesi Siang (13.00 - 16.00 WIB)</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-head" style="margin-bottom:4px;">
+            <strong class="tnum" id="quota-summary">Memeriksa kuota...</strong>
+            <span class="badge badge-warn" id="quota-badge">Sinkron</span>
+          </div>
+          <div class="quota-track"><div class="quota-fill" id="quota-bar"></div></div>
+          <small class="tnum" id="quota-detail">Tervalidasi di server dengan LockService.</small>
+        </div>
+
+        <form id="form-rombongan">
+          <div class="field">
+            <label for="romb-instansi">Nama Instansi / Sekolah <span class="req">*</span></label>
+            <input id="romb-instansi" required />
+          </div>
+          <div class="field">
+            <label for="romb-pic">Nama Penanggung Jawab (PIC) <span class="req">*</span></label>
+            <input id="romb-pic" required />
+          </div>
+          <div class="row-split">
+            <div class="field">
+              <label for="romb-hp">Nomor WhatsApp PIC <span class="req">*</span></label>
+              <input id="romb-hp" type="tel" required />
+            </div>
+            <div class="field">
+              <label for="romb-email">Email PIC (Notifikasi GmailApp) <span class="req">*</span></label>
+              <input id="romb-email" type="email" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Jumlah Peserta <span class="req">*</span></label>
+            <div class="stepper">
+              <button type="button" class="btn btn-outline" id="btn-minus-peserta">-</button>
+              <div class="stepper-val tnum" id="romb-peserta-label">20</div>
+              <button type="button" class="btn btn-outline" id="btn-plus-peserta">+</button>
+            </div>
+            <input type="hidden" id="romb-peserta" value="20" />
+          </div>
+          <div class="field">
+            <label for="romb-surat">Surat Permohonan Resmi (PDF/JPG/PNG, maks 5 MB) <span class="req">*</span></label>
+            <input id="romb-surat" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-submit-rombongan">Kirim Permohonan Kunjungan</button>
+        </form>
+      </div>
+
+      <div class="card" id="card-booking-result" style="display:none;"></div>
+    </section>
+
+    <!-- W-03: CEK STATUS & E-PASS -->
+    <section id="view-status" class="view">
+      <div class="card">
+        <h2 class="card-title">Cek Status Jadwal Kunjungan</h2>
+        <p style="color:var(--muted);">Masukkan kode booking unik untuk melihat status verifikasi dan catatan admin.</p>
+        <form id="form-cek-status" class="row-split">
+          <input id="input-kode-booking" placeholder="Contoh: KJR-20261222-001" required />
+          <button type="submit" class="btn btn-primary" style="max-width:200px;" id="btn-cek-status">Cari Status</button>
+        </form>
+      </div>
+      <div class="card" id="card-status-result" style="display:none;"></div>
+    </section>
+
+    <!-- W-04 & W-05: LOGIN & PANEL ADMIN -->
+    <section id="view-admin" class="view">
+      <div class="card" id="admin-login-box">
+        <h2 class="card-title">Login Pustakawan</h2>
+        <p style="color:var(--muted);">Masuk menggunakan kredensial dari sheet <code>Admin_Users</code>.</p>
+        <form id="form-login">
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input id="login-username" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-login">Masuk Panel Admin</button>
+        </form>
+      </div>
+
+      <div id="admin-panel-box" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="admin-nama">Pustakawan</h2>
+              <span class="badge badge-ok">Akses Terverifikasi</span>
+            </div>
+            <div class="row-split" style="flex:0 0 auto;">
+              <button type="button" class="btn btn-outline" id="btn-flush-notif">Proses Antrean Gmail</button>
+              <button type="button" class="btn btn-danger" id="btn-logout">Keluar</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid tnum">
+            <div class="well"><small>Hari Ini</small><div class="kpi-val" id="kpi-hari">0</div></div>
+            <div class="well"><small>Bulan Ini</small><div class="kpi-val" id="kpi-bulan">0</div></div>
+            <div class="well"><small>Rombongan Terjadwal</small><div class="kpi-val" id="kpi-romb">0</div></div>
+            <div class="well"><small>Sisa Kuota Hari Ini</small><div class="kpi-val" id="kpi-sisa">0</div></div>
+          </div>
+
+          <div class="well">
+            <label for="input-kuota-harian">Manajemen Kuota Harian (<code>Pengaturan_Kuota</code>)</label>
+            <div class="row-split">
+              <input id="input-kuota-harian" type="number" min="1" value="100" />
+              <button type="button" class="btn btn-secondary" style="max-width:160px;" id="btn-simpan-kuota">Simpan Kuota</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Verifikasi Kunjungan Rombongan</h2>
+          <div id="admin-verifikasi-list">Memuat data...</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Rekap Buku Tamu Terbaru</h2>
+          <div id="admin-tamu-list">Memuat data...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-view="view-tamu">Buku Tamu</button>
+    <button type="button" class="nav-btn" data-view="view-rombongan">Rombongan</button>
+    <button type="button" class="nav-btn" data-view="view-status">Cek Status</button>
+    <button type="button" class="nav-btn" data-view="view-admin">Admin</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
